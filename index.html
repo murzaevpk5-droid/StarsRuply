@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case & Upgrade Mini App</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #18181b;
+            color: #ffffff;
+            margin: 0;
+            padding: 15px;
+            text-align: center;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #27272a;
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .balance {
+            font-weight: bold;
+            color: #facc15;
+            font-size: 18px;
+        }
+        .btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-green { background: #22c55e; }
+        .btn-purple { background: #a855f7; }
+        
+        .case-box {
+            background: #27272a;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            border: 1px solid #3f3f46;
+        }
+        .inventory {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .item-card {
+            background: #27272a;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #52525b;
+        }
+        .rarity-0 { border-color: #9ca3af; } /* Обычный */
+        .rarity-1 { border-color: #3b82f6; } /* Редкий */
+        .rarity-2 { border-color: #a855f7; } /* Эпик */
+        .rarity-3 { border-color: #facc15; } /* Легендарка */
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <span id="username">Игрок</span>
+        <span class="balance">⭐️ <span id="balance">500</span></span>
+    </div>
+
+    <button class="btn btn-green" onclick="addStars()">+50 ⭐️ (Клик)</button>
+
+    <div class="case-box">
+        <h2>📦 Звёздный Кейс</h2>
+        <p>Цена: 100 ⭐️</p>
+        <button class="btn" onclick="openCase()">Открыть кейс</button>
+    </div>
+
+    <h3>🎒 Твой инвентарь</h3>
+    <div class="inventory" id="inventory"></div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            document.getElementById('username').innerText = tg.initDataUnsafe.user.first_name;
+        }
+
+        let balance = 500;
+        let inventory = [];
+
+        const itemsPool = [
+            { name: "Ржавый нож", price: 50, rarity: 0, icon: "🗡️" },
+            { name: "Синий пистолет", price: 120, rarity: 1, icon: "🔫" },
+            { name: "Неоновый шлем", price: 300, rarity: 2, icon: "🪖" },
+            { name: "Золотой дракон", price: 1000, rarity: 3, icon: "🐉" }
+        ];
+
+        function updateUI() {
+            document.getElementById('balance').innerText = balance;
+            const invDiv = document.getElementById('inventory');
+            invDiv.innerHTML = '';
+
+            inventory.forEach((item, index) => {
+                invDiv.innerHTML += `
+                    <div class="item-card rarity-${item.rarity}">
+                        <div style="font-size: 30px;">${item.icon}</div>
+                        <div><b>${item.name}</b></div>
+                        <div style="color: #facc15; margin: 5px 0;">Цена: ${item.price} ⭐️</div>
+                        <button class="btn btn-green" style="padding: 6px 10px; font-size: 12px;" onclick="sellItem(${index})">Продать</button>
+                        ${item.rarity < 3 ? `<button class="btn btn-purple" style="padding: 6px 10px; font-size: 12px;" onclick="upgradeItem(${index})">Апгрейд 50%</button>` : ''}
+                    </div>
+                `;
+            });
+        }
+
+        function addStars() {
+            balance += 50;
+            updateUI();
+        }
+
+        function openCase() {
+            if (balance < 100) {
+                tg.showAlert("Недостаточно звёзд! Накликай ещё ⭐️");
+                return;
+            }
+            balance -= 100;
+
+            let rand = Math.random() * 100;
+            let wonItem;
+            if (rand < 50) wonItem = itemsPool[0];
+            else if (rand < 80) wonItem = itemsPool[1];
+            else if (rand < 95) wonItem = itemsPool[2];
+            else wonItem = itemsPool[3];
+
+            inventory.push({...wonItem});
+            tg.showAlert(`Тебе выпало: ${wonItem.icon} ${wonItem.name}!`);
+            updateUI();
+        }
+
+        function sellItem(index) {
+            balance += inventory[index].price;
+            inventory.splice(index, 1);
+            updateUI();
+        }
+
+        function upgradeItem(index) {
+            let currentItem = inventory[index];
+            let nextItem = itemsPool[currentItem.rarity + 1];
+
+            if (Math.random() < 0.5) {
+                inventory[index] = {...nextItem};
+                tg.showAlert(`УСПЕХ! Предмет улучшен до: ${nextItem.icon} ${nextItem.name}`);
+            } else {
+                inventory.splice(index, 1);
+                tg.showAlert(`НЕУДАЧА! Предмет сгорел при апгрейде 💥`);
+            }
+            updateUI();
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
