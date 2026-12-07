@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RubUP</title>
+    <script src="https://telegram.org"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="topbar">
+        <div class="logo">RUBUP</div>
+        <div class="balance-pill">
+            <span class="balance-val"><span id="balance">0.00</span> ⭐️</span>
+            <button class="add-btn" onclick="openPromo()">+</button>
+        </div>
+    </div>
+    <div class="live-drop" id="liveDrop"></div>
+
+    <div id="tab-cases" class="tab-content active">
+        <h2 class="section-title">Подарки и Кейсы</h2>
+        <div class="cases-grid" id="casesGrid"></div>
+    </div>
+
+    <div id="tab-upgrade" class="tab-content">
+        <h2 class="section-title">Апгрейд подарков</h2>
+        <div class="upgrade-arena">
+            <div class="upgrade-slots">
+                <div class="slot-box" id="mySlot"><span>➕ Твой подарок</span></div>
+                <div>➔</div>
+                <div class="slot-box" id="targetSlot"><span>🎯 Цель</span></div>
+            </div>
+            <div class="chance-circle" id="chanceCircle">
+                <div class="chance-inner">
+                    <span id="chanceText">0%</span>
+                    <small>ШАНС</small>
+                </div>
+            </div>
+            <button class="btn-primary" id="upgradeBtn" onclick="runUpgrade()" disabled>Улучшить</button>
+        </div>
+        <p class="sub-label">1. Выбери свой подарок:</p>
+        <div class="items-list" id="upgradeMyItems"></div>
+        <p class="sub-label">2. Выбери цель апгрейда:</p>
+        <div class="items-list" id="upgradeTargetItems"></div>
+    </div>
+
+    <div id="tab-profile" class="tab-content">
+        <div class="profile-card">
+            <div class="avatar" id="avatarLetter">U</div>
+            <div>
+                <div class="u-name" id="userName">Игрок</div>
+                <div class="u-id">ID: <span id="userId">000000</span></div>
+            </div>
+        </div>
+        <div class="inv-header">
+            <h3>Инвентарь (<span id="invCount">0</span>)</h3>
+            <button class="promo-open-btn" onclick="openPromo()">Ввести промокод</button>
+        </div>
+        <div class="items-list" id="profileInventory"></div>
+    </div>
+
+    <div class="modal" id="rouletteModal">
+        <h2 id="modalCaseTitle">Кейс</h2>
+        <div class="roulette-window">
+            <div class="roulette-pointer"></div>
+            <div class="roulette-track" id="rouletteTrack"></div>
+        </div>
+        <button class="btn-primary" id="spinBtn" onclick="startSpin()">Открыть за <span id="modalCasePrice">0</span> ⭐️</button>
+        <button class="btn-secondary" id="closeModalBtn" onclick="closeRoulette()">Закрыть</button>
+    </div>
+
+    <div class="modal" id="promoModal">
+        <div class="promo-box">
+            <h3>Промокод</h3>
+            <p>Баланс у всех 0.00 ⭐️. Введи код <b>RUBUP</b>:</p>
+            <input type="text" id="promoInput" placeholder="ВВЕДИ КОД">
+            <button class="btn-primary" onclick="applyPromo()">Активировать</button>
+            <button class="btn-secondary" onclick="closePromo()">Отмена</button>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('cases', this)">🎁<span>Кейсы</span></button>
+        <button class="nav-item" onclick="switchTab('upgrade', this)">⚡<span>Апгрейд</span></button>
+        <button class="nav-item" onclick="switchTab('profile', this)">👤<span>Профиль</span></button>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
